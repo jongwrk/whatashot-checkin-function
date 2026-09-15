@@ -1,0 +1,89 @@
+const { onCall } = require("firebase-functions/v2/https");
+const { z } = require("zod");
+//
+const { CODE, MESSAGE } = require("../common/rule");
+const { logger } = require("../init");
+
+const FUNCTION_NAME = process.env.FUNCTION_NAME;
+
+module.exports = onCall(async ({ auth, data }) => {
+  const uid = auth?.uid;
+  const result = {
+    code: CODE.OK,
+  };
+
+  logger.info(`[${FUNCTION_NAME}] function started`, {
+    uid,
+    param: data,
+  });
+
+  if (!uid) {
+    result.code = CODE.UNAUTHORIZED;
+    result.message = MESSAGE[CODE.UNAUTHORIZED];
+
+    logger.warn(
+      `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      {
+        uid,
+      },
+    );
+
+    return result;
+  }
+
+  const schema = z.object({});
+  const parse = schema.safeParse(data);
+
+  if (!parse.success) {
+    result.code = CODE.BAD_REQUEST;
+    result.message = MESSAGE[CODE.BAD_REQUEST];
+
+    const issue = parse.error.issues[0];
+
+    logger.warn(
+      `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      {
+        uid,
+        param: data,
+        issue: `${issue.path.join(".")}: ${issue.message}`,
+      },
+    );
+
+    return result;
+  }
+
+  try {
+    // if () {
+    //   result.code = CODE.NOT_FOUND;
+    //   result.message = MESSAGE[CODE.NOT_FOUND];
+
+    //   logger.warn(
+    //     `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+    //     {
+    //       uid,
+    //       param: data,
+    //     },
+    //   );
+
+    //   return result;
+    // }
+
+    logger.info(`[${FUNCTION_NAME}] request completed`, {
+      uid,
+    });
+  } catch (e) {
+    result.code = CODE.INTERNAL_SERVER_ERROR;
+    result.message = MESSAGE[CODE.INTERNAL_SERVER_ERROR];
+
+    logger.error(
+      `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      {
+        uid,
+        param: data,
+        stack: e.stack,
+      },
+    );
+  }
+
+  return result;
+});

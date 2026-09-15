@@ -1,0 +1,114 @@
+const { onCall } = require("firebase-functions/v2/https");
+const { z } = require("zod");
+//
+const { CODE, MESSAGE } = require("../common/rule");
+const { logger } = require("../init");
+const { createTicket } = require("../db/ticket");
+const { createTicketPrice } = require("../db/ticket_price");
+
+const FUNCTION_NAME = process.env.FUNCTION_NAME;
+
+module.exports = onCall(async ({ auth, data }) => {
+  const uid = auth?.uid;
+  const result = {
+    code: CODE.OK,
+  };
+
+  logger.info(`[${FUNCTION_NAME}] function started`, {
+    uid,
+    param: data,
+  });
+
+  if (!uid) {
+    result.code = CODE.UNAUTHORIZED;
+    result.message = MESSAGE[CODE.UNAUTHORIZED];
+
+    logger.warn(
+      `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      {
+        uid,
+      },
+    );
+
+    return result;
+  }
+
+  const schema = z.object({
+    format: z.enum(["REGULAR", "COUPON"]),
+    lesson: z.enum(["PRIVATE", "GROUP"]),
+    price: z.number(),
+    weeklyCount: z.number(),
+    monthlyCount: z.number(),
+    totalCount: z.number(),
+    duration: z.number(),
+    priceList: z.array(
+      z.object({
+        mid: z.string().min(1).max(50),
+        name: z.string().min(1).max(50),
+        price: z.number(),
+      }),
+    ),
+  });
+  const parse = schema.safeParse(data);
+
+  if (!parse.success) {
+    result.code = CODE.BAD_REQUEST;
+    result.message = MESSAGE[CODE.BAD_REQUEST];
+
+    const issue = parse.error.issues[0];
+
+    logger.warn(
+      `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      {
+        uid,
+        param: data,
+        issue: `${issue.path.join(".")}: ${issue.message}`,
+      },
+    );
+
+    return result;
+  }
+
+  try {
+    const {
+      format,
+      lesson,
+      price,
+      weeklyCount,
+      monthlyCount,
+      totalCount,
+      duration,
+      priceList,
+    } = parse.data;
+
+    const tid = await createTicket(
+      format,
+      lesson,
+      price,
+      weeklyCount,
+      monthlyCount,
+      totalCount,
+      duration,
+    );
+
+    await createTicketPrice(tid, priceList);
+
+    logger.info(`[${FUNCTION_NAME}] request completed`, {
+      uid,
+    });
+  } catch (e) {
+    result.code = CODE.INTERNAL_SERVER_ERROR;
+    result.message = MESSAGE[CODE.INTERNAL_SERVER_ERROR];
+
+    logger.error(
+      `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      {
+        uid,
+        param: data,
+        stack: e.stack,
+      },
+    );
+  }
+
+  return result;
+});
