@@ -32,7 +32,7 @@ async function createTicket(
 ) {
   const id = `${format === "REGULAR" ? "REG" : "CPN"}_${lesson === "GROUP" ? "GRP" : "PRI"}_WEEK${weeklyCount}_MONTH${monthlyCount}_TOTAL${totalCount}_DAY${duration}`;
 
-  const now = Timestamp().now();
+  const now = Timestamp.now();
 
   await DB.collection(COLLECTION).doc(id).create({
     format,
@@ -61,7 +61,7 @@ async function updateTicket(
   durtaion,
 ) {
   try {
-    const now = Timestamp().now();
+    const now = Timestamp.now();
 
     await DB.collection(COLLECTION).doc(id).update({
       format,
@@ -88,7 +88,7 @@ async function deleteTicket(id) {
   try {
     await DB.collection(COLLECTION).doc(id).update({
       is_visible: false,
-      udt: Timestamp().now(),
+      udt: Timestamp.now(),
     });
 
     return true;

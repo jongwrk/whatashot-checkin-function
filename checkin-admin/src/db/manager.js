@@ -25,7 +25,7 @@ async function updateManagerState(id, isActive) {
   try {
     await DB.collection(COLLECTION).doc(id).update({
       is_active: isActive,
-      udt: Timestamp().now(),
+      udt: Timestamp.now(),
     });
 
     return true;
@@ -45,7 +45,7 @@ async function createManager(
   gender,
   email,
 ) {
-  const now =  Timestamp().now();
+  const now = Timestamp.now();
 
   await DB.collection(COLLECTION).doc(id).create({
     name,

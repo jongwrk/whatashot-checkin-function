@@ -21,7 +21,7 @@ async function readTicketPriceList() {
 }
 
 async function createTicketPrice(id, priceList) {
-  const now = Timestamp().now();
+  const now = Timestamp.now();
 
   await DB.collection(COLLECTION).doc(id).create({
     price_list: priceList,
@@ -35,7 +35,7 @@ async function updateTicketPrice(id, priceList) {
   try {
     await DB.collection(COLLECTION).doc(id).update({
       price_list: priceList,
-      udt: Timestamp().now(),
+      udt: Timestamp.now(),
     });
   } catch (e) {
     if (e.code === 5 || e.code === "not-found") {
@@ -50,7 +50,7 @@ async function deleteTicketPricee(id) {
   try {
     await DB.collection(COLLECTION).doc(id).update({
       is_visible: false,
-      udt: Timestamp().now(),
+      udt: Timestamp.now(),
     });
   } catch (e) {
     if (e.code === 5 || e.code === "not-found") {
