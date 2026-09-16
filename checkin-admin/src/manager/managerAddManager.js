@@ -9,24 +9,24 @@ const { createManager } = require("../db/manager");
 const FUNCTION_NAME = process.env.FUNCTION_NAME;
 
 module.exports = onCall(async ({ auth, data }) => {
-  const uid = auth?.uid;
+  const reqId = auth?.uid;
   const result = {
     code: CODE.OK,
   };
 
   logger.info(`[${FUNCTION_NAME}] function started`, {
-    uid,
+    reqId,
     param: data,
   });
 
-  if (!uid) {
+  if (!reqId) {
     result.code = CODE.UNAUTHORIZED;
     result.message = MESSAGE[CODE.UNAUTHORIZED];
 
     logger.warn(
       `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
       {
-        uid,
+        reqId,
       },
     );
 
@@ -53,7 +53,7 @@ module.exports = onCall(async ({ auth, data }) => {
     logger.warn(
       `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
       {
-        uid,
+        reqId,
         param: data,
         issue: `${issue.path.join(".")}: ${issue.message}`,
       },
@@ -87,7 +87,7 @@ module.exports = onCall(async ({ auth, data }) => {
     );
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
-      uid,
+      reqId,
     });
   } catch (e) {
     if (newMid) {
@@ -107,7 +107,7 @@ module.exports = onCall(async ({ auth, data }) => {
     logger.error(
       `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
       {
-        uid,
+        reqId,
         param: data,
         stack: e.stack,
       },

@@ -7,24 +7,24 @@ const { readManagerList } = require("../db/manager");
 const FUNCTION_NAME = process.env.FUNCTION_NAME;
 
 module.exports = onCall(async ({ auth, data }) => {
-  const uid = auth?.uid;
+  const reqId = auth?.uid;
   const result = {
     code: CODE.OK,
   };
 
   logger.info(`[${FUNCTION_NAME}] function started`, {
-    uid,
+    reqId,
     param: data,
   });
 
-  if (!uid) {
+  if (!reqId) {
     result.code = CODE.UNAUTHORIZED;
     result.message = MESSAGE[CODE.UNAUTHORIZED];
 
     logger.warn(
       `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
       {
-        uid,
+        reqId,
       },
     );
 
@@ -37,7 +37,7 @@ module.exports = onCall(async ({ auth, data }) => {
     result.managerList = dbManagerList;
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
-      uid,
+      reqId,
     });
   } catch (e) {
     result.code = CODE.INTERNAL_SERVER_ERROR;
@@ -46,7 +46,7 @@ module.exports = onCall(async ({ auth, data }) => {
     logger.error(
       `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
       {
-        uid,
+        reqId,
         stack: e.stack,
       },
     );
