@@ -1,0 +1,50 @@
+const {
+  setGlobalOptions,
+} = require("firebase-functions/v2");
+//
+const authAddSignup = require("./src/auth/authAddSignup");
+const authGetMyInfo = require("./src/auth/authGetMyInfo");
+//
+const homeGetData = require("./src/home/homeGetData");
+const homeAddCheckin = require("./src/home/homeAddCheckin");
+const homeSetCheckin = require("./src/home/homeSetCheckin");
+const homeSearchMemberList = require("./src/home/homeSearchMemberList");
+//
+const memberAddMember = require("./src/member/memberAddMember");
+const memberGetInfo = require("./src/member/memberGetInfo");
+const memberSetInfo = require("./src/member/memberSetInfo");
+const memberDelInfo = require("./src/member/memberDelInfo");
+const memberAddTicket = require("./src/member/memberAddTicket");
+const memberSetTicket = require("./src/member/memberSetTicket");
+const memberDelTicket = require("./src/member/memberDelTicket");
+const memberAddHistory = require("./src/member/memberAddHistory");
+const memberSetHistory = require("./src/member/memberSetHistory");
+const memberSearchList = require("./src/member/memberSearchList");
+
+setGlobalOptions({
+  region: "asia-northeast1",
+  memory: "2GiB",
+  timeoutSeconds: 90,
+  minInstances: 0,
+  maxInstances: 10,
+  concurrency: 80,
+});
+
+exports.authAddSignup = authAddSignup;
+exports.authGetMyInfo = authGetMyInfo;
+//
+exports.homeGetData = homeGetData;
+exports.homeAddCheckin = homeAddCheckin;
+exports.homeSetCheckin = homeSetCheckin;
+exports.homeSearchMemberList = homeSearchMemberList;
+//
+exports.memberAddMember = memberAddMember;
+exports.memberGetInfo = memberGetInfo;
+exports.memberSetInfo = memberSetInfo;
+exports.memberDelInfo = memberDelInfo;
+exports.memberAddTicket = memberAddTicket;
+exports.memberSetTicket = memberSetTicket;
+exports.memberDelTicket = memberDelTicket;
+exports.memberAddHistory = memberAddHistory;
+exports.memberSetHistory = memberSetHistory;
+exports.memberSearchList = memberSearchList;
