@@ -1,8 +1,6 @@
-const { setGlobalOptions } = require("firebase-functions");
-//
-const onScheduleMemberExit = require("./src/scheduler/onScheduleMemberExit");
-const onScheduleMemberTicketExpire = require("./src/scheduler/onScheduleMemberTicketExpire");
-const onScheduleTodayCheckinList = require("./src/scheduler/onScheduleTodayCheckinList");
+const {
+  setGlobalOptions,
+} = require("firebase-functions/v2");
 
 setGlobalOptions({
   region: "asia-northeast1",
@@ -12,6 +10,10 @@ setGlobalOptions({
   maxInstances: 10,
   concurrency: 80,
 });
+
+const onScheduleMemberExit = require("./src/scheduler/onScheduleMemberExit");
+const onScheduleMemberTicketExpire = require("./src/scheduler/onScheduleMemberTicketExpire");
+const onScheduleTodayCheckinList = require("./src/scheduler/onScheduleTodayCheckinList");
 
 exports.onScheduleMemberExit = onScheduleMemberExit;
 exports.onScheduleMemberTicketExpire =

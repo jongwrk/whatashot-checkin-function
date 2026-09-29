@@ -62,7 +62,7 @@ module.exports = onCall(async ({ auth, data }) => {
     return result;
   }
 
-  const newMid = null;
+  let newMid = null;
 
   try {
     const { name, phone, email, gender } = parse.data;
@@ -94,10 +94,10 @@ module.exports = onCall(async ({ auth, data }) => {
       logger.error(
         `[${FUNCTION_NAME}] failed to create new manager in database`,
       );
-      await AUTH.deleteUser(manager.uid);
+      await AUTH.deleteUser(newMid);
 
       logger.error(
-        `[${FUNCTION_NAME}] rollback succeed ${manager.uid}`,
+        `[${FUNCTION_NAME}] rollback succeed ${newMid}`,
       );
     }
 

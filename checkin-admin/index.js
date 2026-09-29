@@ -1,15 +1,6 @@
 const {
   setGlobalOptions,
 } = require("firebase-functions/v2");
-//
-const managerGetList = require("./src/manager/managerGetList");
-const managerAddManager = require("./src/manager/managerAddManager");
-const managerSetState = require("./src/manager/managerSetState");
-//
-const ticketGetList = require("./src/ticket/ticketGetList");
-const ticketAddTicket = require("./src/ticket/ticketAddTicket");
-const ticketSetInfo = require("./src/ticket/ticketSetInfo");
-const ticketDelInfo = require("./src/ticket/ticketDelInfo");
 
 setGlobalOptions({
   region: "asia-northeast1",
@@ -19,6 +10,16 @@ setGlobalOptions({
   maxInstances: 10,
   concurrency: 80,
 });
+
+//
+const managerGetList = require("./src/manager/managerGetList");
+const managerAddManager = require("./src/manager/managerAddManager");
+const managerSetState = require("./src/manager/managerSetState");
+//
+const ticketGetList = require("./src/ticket/ticketGetList");
+const ticketAddTicket = require("./src/ticket/ticketAddTicket");
+const ticketSetInfo = require("./src/ticket/ticketSetInfo");
+const ticketDelInfo = require("./src/ticket/ticketDelInfo");
 
 exports.managerGetList = managerGetList;
 exports.managerAddManager = managerAddManager;

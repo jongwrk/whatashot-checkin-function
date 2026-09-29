@@ -1,6 +1,16 @@
 const {
   setGlobalOptions,
 } = require("firebase-functions/v2");
+
+setGlobalOptions({
+  region: "asia-northeast1",
+  memory: "512MiB",
+  timeoutSeconds: 90,
+  minInstances: 0,
+  maxInstances: 10,
+  concurrency: 80,
+});
+
 //
 const authAddSignup = require("./src/auth/authAddSignup");
 const authGetMyInfo = require("./src/auth/authGetMyInfo");
@@ -20,15 +30,6 @@ const memberDelTicket = require("./src/member/memberDelTicket");
 const memberAddHistory = require("./src/member/memberAddHistory");
 const memberSetHistory = require("./src/member/memberSetHistory");
 const memberSearchList = require("./src/member/memberSearchList");
-
-setGlobalOptions({
-  region: "asia-northeast1",
-  memory: "512MiB",
-  timeoutSeconds: 90,
-  minInstances: 0,
-  maxInstances: 10,
-  concurrency: 80,
-});
 
 exports.authAddSignup = authAddSignup;
 exports.authGetMyInfo = authGetMyInfo;

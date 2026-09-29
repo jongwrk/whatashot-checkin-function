@@ -1,10 +1,7 @@
 const {
   onSchedule,
 } = require("firebase-functions/v2/scheduler");
-const {
-  Timestamp,
-  CollectionGroup,
-} = require("firebase-admin/firestore");
+const { Timestamp } = require("firebase-admin/firestore");
 //
 const { logger, DB } = require("../../init");
 

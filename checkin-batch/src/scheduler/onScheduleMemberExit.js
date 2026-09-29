@@ -36,7 +36,7 @@ module.exports = onSchedule(
 
       const now = Timestamp.now();
       snapshot.docs.forEach((doc) => {
-        batch.update({
+        batch.update(doc.ref, {
           state: "EXIT",
           exit_dt: now,
           udt: now,
