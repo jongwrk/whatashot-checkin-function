@@ -23,7 +23,7 @@ const memberSearchList = require("./src/member/memberSearchList");
 
 setGlobalOptions({
   region: "asia-northeast1",
-  memory: "2GiB",
+  memory: "512MiB",
   timeoutSeconds: 90,
   minInstances: 0,
   maxInstances: 10,
