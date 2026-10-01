@@ -5,7 +5,7 @@ const { logger } = require("../init");
 const { readTodayCheckinList } = require("../db/checkin");
 const { readMemberList } = require("../db/member");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 module.exports = onCall(async ({ auth, data }) => {
   const reqId = auth?.uid;
   const result = {

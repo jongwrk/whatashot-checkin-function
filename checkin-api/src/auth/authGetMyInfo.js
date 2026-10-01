@@ -3,9 +3,9 @@ const { z } = require("zod");
 //
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
-const { readMember } = require("../db/member");
+const { readManager } = require("../db/manager");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onCall(async ({ auth, data }) => {
   const reqId = auth?.uid;
@@ -33,7 +33,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    uid: z.string().min(1).max(50),
+    mid: z.string().min(1).max(50),
   });
   const parse = schema.safeParse(data);
 
@@ -56,9 +56,9 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { uid } = parse.data;
+    const { mid } = parse.data;
 
-    const dbMember = await readMember(uid);
+    const dbMember = await readManager(mid);
 
     if (!dbMember) {
       result.code = CODE.NOT_FOUND;
@@ -67,7 +67,7 @@ module.exports = onCall(async ({ auth, data }) => {
       logger.warn(
         `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
         {
-          uid,
+          uid: mid,
           param: data,
         },
       );

@@ -3,6 +3,9 @@ const {
   FieldValue,
 } = require("firebase-admin/firestore");
 const { DB } = require("../init");
+const {
+  default: camelcaseKeys,
+} = require("camelcase-keys");
 
 const COLLECTION = "member_ticket";
 
@@ -88,7 +91,7 @@ async function readMemberTicketListByUid(uid) {
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 async function updateMemberTicket(
@@ -203,7 +206,7 @@ async function searchMemberTicketByUidList(
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 module.exports = {

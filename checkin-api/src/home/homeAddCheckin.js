@@ -8,7 +8,7 @@ const {
 } = require("../db/member_ticket");
 const { createCheckinList } = require("../db/checkin");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onCall(async ({ auth, data }) => {
   const reqId = auth?.uid;

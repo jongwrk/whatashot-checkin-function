@@ -1,4 +1,8 @@
 const { Timestamp } = require("firebase-admin/firestore");
+const {
+  default: camelcaseKeys,
+} = require("camelcase-keys");
+//
 const { DB } = require("../init");
 
 const COLLECTION = "manager";
@@ -18,7 +22,7 @@ async function readManagerList() {
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 async function updateManagerState(id, isActive) {

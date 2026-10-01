@@ -5,7 +5,7 @@ const { Timestamp } = require("firebase-admin/firestore");
 //
 const { logger, DB } = require("../../init");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onSchedule(
   {

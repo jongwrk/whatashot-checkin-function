@@ -6,7 +6,7 @@ const { CODE, MESSAGE } = require("../common/rule");
 const { logger, AUTH } = require("../init");
 const { createManager } = require("../db/manager");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onCall(async ({ auth, data }) => {
   const reqId = auth?.uid;

@@ -8,7 +8,7 @@ const {
   createMember,
 } = require("../db/member");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onCall(async ({ data }) => {
   const reqId = "ANONYMOUS, the QR user";

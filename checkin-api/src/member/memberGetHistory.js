@@ -7,7 +7,7 @@ const {
   readCheckinHistoryListByUid,
 } = require("../db/checkin_history");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onCall(async ({ auth, data }) => {
   const reqId = auth?.uid;

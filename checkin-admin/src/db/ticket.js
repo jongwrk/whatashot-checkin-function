@@ -1,4 +1,8 @@
 const { Timestamp } = require("firebase-admin/firestore");
+const {
+  default: camelcaseKeys,
+} = require("camelcase-keys");
+//
 const { DB } = require("../init");
 
 const COLLECTION = "ticket";
@@ -18,7 +22,7 @@ async function readTicketList() {
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 async function createTicket(

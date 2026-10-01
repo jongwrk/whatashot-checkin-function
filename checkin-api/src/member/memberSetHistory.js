@@ -11,7 +11,7 @@ const {
   updateMemberTicketRemainCount,
 } = require("../db/member_ticket");
 
-const FUNCTION_NAME = process.env.FUNCTION_NAME;
+const FUNCTION_NAME = process.env.K_SERVICE;
 
 module.exports = onCall(async ({ auth, data }) => {
   const reqId = auth?.uid;

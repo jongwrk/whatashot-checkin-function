@@ -1,5 +1,8 @@
 const { Timestamp } = require("firebase-admin/firestore");
 const { DB } = require("../init");
+const {
+  default: camelcaseKeys,
+} = require("camelcase-keys");
 
 const COLLECTION = "checkin";
 
@@ -22,7 +25,7 @@ async function readTodayCheckinList() {
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 async function createCheckinList(memberTicketList) {

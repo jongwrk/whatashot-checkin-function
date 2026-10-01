@@ -3,6 +3,9 @@ const {
   FieldPath,
 } = require("firebase-admin/firestore");
 const { DB } = require("../init");
+const {
+  default: camelcaseKeys,
+} = require("camelcase-keys");
 
 const COLLECTION = "member";
 
@@ -50,7 +53,7 @@ async function readMember(id) {
     return null;
   }
 
-  return data;
+  return camelcaseKeys(data, { deep: true });
 }
 
 async function readMemberExistByPhone(phone) {
@@ -90,7 +93,7 @@ async function readMemberList(list) {
     });
   }
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 async function updateMember(
@@ -192,7 +195,7 @@ async function searchMemberListByName(
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 module.exports = {

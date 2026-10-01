@@ -67,3 +67,8 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# custom test files
+checkin-admin/src/test
+checkin-api/src/test
+checkin-batch/src/test

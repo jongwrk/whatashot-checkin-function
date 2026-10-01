@@ -1,23 +1,27 @@
 const { Timestamp } = require("firebase-admin/firestore");
+//
 const { DB } = require("../init");
+const {
+  default: camelcaseKeys,
+} = require("camelcase-keys");
 
 const COLLECTION = "checkin_history";
 
-async function readCheckinHistory(id) {
-  const doc = await DB.collection(COLLECTION).doc(id).get();
+// async function readCheckinHistory(id) {
+//   const doc = await DB.collection(COLLECTION).doc(id).get();
 
-  if (!doc.exists) {
-    return null;
-  }
+//   if (!doc.exists) {
+//     return null;
+//   }
 
-  const data = doc.data();
+//   const data = doc.data();
 
-  if (data.is_visible === false) {
-    return null;
-  }
+//   if (data.is_visible === false) {
+//     return null;
+//   }
 
-  return data;
-}
+//   return camelcaseKeys(data, { deep: true });
+// }
 
 async function readCheckinHistoryListByUid(uid, day = 30) {
   const range = _getDateTimeRange(day);
@@ -38,7 +42,7 @@ async function readCheckinHistoryListByUid(uid, day = 30) {
     ...doc.data(),
   }));
 
-  return dataList;
+  return camelcaseKeys(dataList, { deep: true });
 }
 
 async function createCheckinHistory(
@@ -117,7 +121,7 @@ async function deleteCheckinHistoryList(
 }
 
 module.exports = {
-  readCheckinHistory,
+  // readCheckinHistory,
   readCheckinHistoryListByUid,
   createCheckinHistory,
   updateCheckinHistory,
