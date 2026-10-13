@@ -86,6 +86,8 @@ module.exports = onCall(async ({ auth, data }) => {
       email,
     );
 
+    result.tempPassword = password;
+
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,
     });

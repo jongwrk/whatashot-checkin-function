@@ -33,7 +33,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    managerId: z.string().min(1).max(50),
+    mid: z.string().min(1).max(50),
     isActive: z.boolean(),
   });
   const parse = schema.safeParse(data);
@@ -57,10 +57,10 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { managerId, isActive } = parse.data;
+    const { mid, isActive } = parse.data;
 
     const dbResult = await updateManagerState(
-      managerId,
+      mid,
       isActive,
     );
 

@@ -3,8 +3,15 @@ const { z } = require("zod");
 //
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
-const { createTicket } = require("../db/ticket");
-const { createTicketPrice } = require("../db/ticket_price");
+const {
+  createTicket,
+  readTicketExistById,
+  restoreTicket,
+} = require("../db/ticket");
+const {
+  createTicketPrice,
+  restoreTicketPrice,
+} = require("../db/ticket_price");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 
@@ -81,17 +88,75 @@ module.exports = onCall(async ({ auth, data }) => {
       priceList,
     } = parse.data;
 
-    const tid = await createTicket(
-      format,
-      lesson,
-      price,
-      weeklyCount,
-      monthlyCount,
-      totalCount,
-      duration,
-    );
+    const docId = `${format === "REGULAR" ? "REG" : "CPN"}_${lesson === "GROUP" ? "GRP" : "PRI"}_WEEK${weeklyCount}_MONTH${monthlyCount}_TOTAL${totalCount}_DAY${duration}`;
 
-    await createTicketPrice(tid, priceList);
+    const isExist = await readTicketExistById(docId);
+
+    if (isExist === null) {
+      result.code = CODE.CONFLICT;
+      result.message = MESSAGE[CODE.CONFLICT];
+
+      logger.warn(
+        `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+        {
+          reqId,
+          param: data,
+        },
+      );
+
+      return result;
+    }
+
+    if (isExist) {
+      logger.info(
+        `[${FUNCTION_NAME}] restore process running: ${docId}`,
+        {
+          reqId,
+          param: data,
+        },
+      );
+
+      await Promise.all([
+        restoreTicket(
+          docId,
+          format,
+          lesson,
+          price,
+          weeklyCount,
+          monthlyCount,
+          totalCount,
+          duration,
+        ),
+        restoreTicketPrice(docId, priceList),
+      ]);
+    } else {
+      const tid = await createTicket(
+        format,
+        lesson,
+        price,
+        weeklyCount,
+        monthlyCount,
+        totalCount,
+        duration,
+      );
+
+      if (!tid) {
+        result.code = CODE.CONFLICT;
+        result.message = MESSAGE[CODE.CONFLICT];
+
+        logger.warn(
+          `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+          {
+            reqId,
+            param: data,
+          },
+        );
+
+        return result;
+      }
+
+      await createTicketPrice(tid, priceList);
+    }
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

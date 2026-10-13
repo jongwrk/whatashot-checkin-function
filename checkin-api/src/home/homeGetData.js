@@ -34,14 +34,35 @@ module.exports = onCall(async ({ auth, data }) => {
   try {
     const dbCheckinList = await readTodayCheckinList();
 
-    const lastUidList = dbCheckinList.map(
-      (checkin) => checkin.is_last,
+    const uidList = dbCheckinList.map(
+      (checkin) => checkin.uid,
     );
 
-    const dbMemberList = await readMemberList(lastUidList);
+    const dbMemberList = await readMemberList(uidList);
 
-    result.todayCheckinList = dbCheckinList;
-    result.todayLastMemberList = dbMemberList;
+    const checkinList = dbCheckinList
+      .map((checkin) => {
+        const member = dbMemberList.find(
+          (dbMember) => dbMember.id === checkin.uid,
+        );
+
+        if (!member) {
+          return null;
+        }
+
+        return {
+          ...member,
+          ...checkin,
+        };
+      })
+      .filter(Boolean);
+
+    const lastMemberList = dbMemberList.filter(
+      (member) => member.is_last,
+    );
+
+    result.todayCheckinList = checkinList;
+    result.todayLastMemberList = lastMemberList;
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

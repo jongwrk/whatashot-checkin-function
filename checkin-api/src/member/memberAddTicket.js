@@ -104,8 +104,8 @@ module.exports = onCall(async ({ auth, data }) => {
       uid,
       ticket,
       mid,
-      Timestamp.fromDate(startDt),
-      Timestamp.fromDate(endDt),
+      Timestamp.fromDate(new Date(startDt)),
+      Timestamp.fromDate(new Date(endDt)),
     );
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {

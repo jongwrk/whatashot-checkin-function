@@ -12,7 +12,7 @@ async function readTodayCheckinList() {
   const snapshot = await DB.collection(COLLECTION)
     .where("is_visible", "==", true)
     .where("checkin_dt", ">=", start)
-    .where("checkin_dt", "<=", end)
+    .where("checkin_dt", "<", end)
     .orderBy("cdt", "desc")
     .get();
 
@@ -72,10 +72,11 @@ module.exports = {
 };
 
 function _getDateTimeRange() {
-  const dt = new Date();
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
 
-  const start = dt.setHours(0, 0, 0, 0);
-  const end = dt.setHours(23, 59, 59, 59);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
 
   return {
     start: Timestamp.fromDate(start),

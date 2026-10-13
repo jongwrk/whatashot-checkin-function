@@ -41,6 +41,8 @@ async function updateTicketPrice(id, priceList) {
       price_list: priceList,
       udt: Timestamp.now(),
     });
+
+    return true;
   } catch (e) {
     if (e.code === 5 || e.code === "not-found") {
       return null;
@@ -50,12 +52,35 @@ async function updateTicketPrice(id, priceList) {
   }
 }
 
-async function deleteTicketPricee(id) {
+async function deleteTicketPrice(id) {
   try {
     await DB.collection(COLLECTION).doc(id).update({
       is_visible: false,
       udt: Timestamp.now(),
     });
+
+    return true;
+  } catch (e) {
+    if (e.code === 5 || e.code === "not-found") {
+      return null;
+    }
+
+    throw e;
+  }
+}
+
+async function restoreTicketPrice(id, priceList) {
+  const now = Timestamp.now();
+
+  try {
+    await DB.collection(COLLECTION).doc(id).update({
+      price_list: priceList,
+      is_visible: true,
+      cdt: now,
+      udt: now,
+    });
+
+    return true;
   } catch (e) {
     if (e.code === 5 || e.code === "not-found") {
       return null;
@@ -69,5 +94,6 @@ module.exports = {
   readTicketPriceList,
   createTicketPrice,
   updateTicketPrice,
-  deleteTicketPricee,
+  deleteTicketPrice,
+  restoreTicketPrice,
 };

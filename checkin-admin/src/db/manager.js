@@ -57,7 +57,7 @@ async function createManager(
     email,
     gender,
     role: "PRO",
-    permission: "MANAGER",
+    permission: "STAFF",
     is_active: true,
     is_visible: true,
     cdt: now,

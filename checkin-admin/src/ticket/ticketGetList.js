@@ -46,7 +46,7 @@ module.exports = onCall(async ({ auth, data }) => {
       dbTicketPriceList,
     );
 
-    result.ticket_list = ticketList;
+    result.ticketList = ticketList;
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,
@@ -76,8 +76,8 @@ function _genTicketList(dbTicketList, dbTicketPriceList) {
 
     const ticket = {
       ...dbTicket,
-      price_list: ticketPrice?.price_list
-        ? [...ticketPrice.price_list]
+      priceList: ticketPrice?.priceList
+        ? [...ticketPrice.priceList]
         : [],
     };
 

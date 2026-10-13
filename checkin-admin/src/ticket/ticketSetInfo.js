@@ -3,8 +3,19 @@ const { z } = require("zod");
 //
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
-const { updateTicket } = require("../db/ticket");
-const { updateTicketPrice } = require("../db/ticket_price");
+const {
+  updateTicket,
+  createTicket,
+  readTicketExistById,
+  deleteTicket,
+  restoreTicket,
+} = require("../db/ticket");
+const {
+  updateTicketPrice,
+  createTicketPrice,
+  deleteTicketPrice,
+  restoreTicketPrice,
+} = require("../db/ticket_price");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 
@@ -83,34 +94,115 @@ module.exports = onCall(async ({ auth, data }) => {
       priceList,
     } = parse.data;
 
-    const [dbTicketResult, dbTicketPriceResult] =
-      await Promise.all([
-        updateTicket(
-          id,
-          format,
-          lesson,
-          price,
-          weeklyCount,
-          monthlyCount,
-          totalCount,
-          duration,
-        ),
-        updateTicketPrice(id, priceList),
-      ]);
+    const docId = `${format === "REGULAR" ? "REG" : "CPN"}_${lesson === "GROUP" ? "GRP" : "PRI"}_WEEK${weeklyCount}_MONTH${monthlyCount}_TOTAL${totalCount}_DAY${duration}`;
 
-    if (!dbTicketResult || !dbTicketPriceResult) {
-      result.code = CODE.NOT_FOUND;
-      result.message = MESSAGE[CODE.NOT_FOUND];
+    if (docId === id) {
+      const [dbTicketResult, dbTicketPriceResult] =
+        await Promise.all([
+          updateTicket(
+            id,
+            format,
+            lesson,
+            price,
+            weeklyCount,
+            monthlyCount,
+            totalCount,
+            duration,
+          ),
+          updateTicketPrice(id, priceList),
+        ]);
 
-      logger.warn(
-        `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+      if (!dbTicketResult || !dbTicketPriceResult) {
+        result.code = CODE.NOT_FOUND;
+        result.message = MESSAGE[CODE.NOT_FOUND];
+
+        logger.warn(
+          `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+          {
+            reqId,
+            param: data,
+          },
+        );
+
+        return result;
+      }
+    } else {
+      const isExist = await readTicketExistById(docId);
+
+      if (isExist === null) {
+        result.code = CODE.CONFLICT;
+        result.message = MESSAGE[CODE.CONFLICT];
+
+        logger.warn(
+          `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+          {
+            reqId,
+            param: data,
+          },
+        );
+
+        return result;
+      }
+
+      const promiseList = [
+        deleteTicket(id),
+        deleteTicketPrice(id),
+      ];
+
+      logger.info(
+        `[${FUNCTION_NAME}] document ID is change, ${id} to ${docId}. invisible old document`,
         {
           reqId,
           param: data,
         },
       );
 
-      return result;
+      if (isExist) {
+        logger.info(
+          `[${FUNCTION_NAME}] restore process running: ${docId}`,
+          {
+            reqId,
+            param: data,
+          },
+        );
+
+        promiseList.push(
+          restoreTicket(
+            docId,
+            format,
+            lesson,
+            price,
+            weeklyCount,
+            monthlyCount,
+            totalCount,
+            duration,
+          ),
+          restoreTicketPrice(docId, priceList),
+        );
+      } else {
+        logger.info(
+          `[${FUNCTION_NAME}] create new document: ${docId} `,
+          {
+            reqId,
+            param: data,
+          },
+        );
+
+        promiseList.push(
+          createTicket(
+            format,
+            lesson,
+            price,
+            weeklyCount,
+            monthlyCount,
+            totalCount,
+            duration,
+          ),
+          createTicketPrice(docId, priceList),
+        );
+      }
+
+      await Promise.all(promiseList);
     }
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {

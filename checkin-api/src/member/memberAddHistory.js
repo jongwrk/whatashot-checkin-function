@@ -77,7 +77,7 @@ module.exports = onCall(async ({ auth, data }) => {
         manager,
         "CHECKIN",
         1,
-        Timestamp.fromDate(checkinDate),
+        Timestamp.fromDate(new Date(checkinDate)),
       ),
       readMemberTicket(mtid),
     ]);
