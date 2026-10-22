@@ -37,7 +37,7 @@ async function createCheckinList(memberTicketList) {
 
     batch.set(doc, {
       uid: memberTicket.uid,
-      mtid: memberTicket.id,
+      utid: memberTicket.id,
       state: "RESERVE",
       is_last: memberTicket.remain_count === 1,
       is_visible: true,

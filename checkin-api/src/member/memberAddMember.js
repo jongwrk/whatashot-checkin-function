@@ -3,7 +3,10 @@ const { z } = require("zod");
 //
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
-const { createMember } = require("../db/member");
+const {
+  createMember,
+  readMemberExistByPhone,
+} = require("../db/member");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 
@@ -82,6 +85,22 @@ module.exports = onCall(async ({ auth, data }) => {
       memo,
       targetDayList,
     } = parse.data;
+
+    const dbMember = await readMemberExistByPhone(phone);
+    if (dbMember) {
+      result.code = CODE.CONFLICT;
+      result.message = MESSAGE[CODE.CONFLICT];
+
+      logger.warn(
+        `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+        {
+          reqId,
+          param: data,
+        },
+      );
+
+      return result;
+    }
 
     await createMember(
       name,

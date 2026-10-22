@@ -83,10 +83,10 @@ module.exports = onCall(async ({ auth, data }) => {
     }
 
     const [dbMemberTicket, dbCheckinHistory] =
-      await Promise.all(
+      await Promise.all([
         readMemberTicketListByUid(uid),
         readCheckinHistoryListByUid(uid),
-      );
+      ]);
 
     result.member = {
       info: dbMember,

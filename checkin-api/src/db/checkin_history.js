@@ -7,22 +7,6 @@ const {
 
 const COLLECTION = "checkin_history";
 
-// async function readCheckinHistory(id) {
-//   const doc = await DB.collection(COLLECTION).doc(id).get();
-
-//   if (!doc.exists) {
-//     return null;
-//   }
-
-//   const data = doc.data();
-
-//   if (data.is_visible === false) {
-//     return null;
-//   }
-
-//   return camelcaseKeys(data, { deep: true });
-// }
-
 async function readCheckinHistoryListByUid(uid, day = 30) {
   const range = _getDateTimeRange(day);
 
@@ -46,9 +30,9 @@ async function readCheckinHistoryListByUid(uid, day = 30) {
 }
 
 async function createCheckinHistory(
-  uid,
   cid,
-  mtid,
+  uid,
+  utid,
   mid,
   manager,
   action,
@@ -58,9 +42,9 @@ async function createCheckinHistory(
   const now = Timestamp.now();
 
   const doc = await DB.collection(COLLECTION).add({
-    uid,
     cid,
-    mtid,
+    uid,
+    utid,
     mid,
     manager,
     action,

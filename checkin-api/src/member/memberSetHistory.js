@@ -40,7 +40,7 @@ module.exports = onCall(async ({ auth, data }) => {
 
   const schema = z.object({
     chid: z.string().min(1).max(50),
-    mtid: z.string().min(1).max(50),
+    utid: z.string().min(1).max(50),
     manager: z.string().min(1).max(50),
   });
   const parse = schema.safeParse(data);
@@ -64,7 +64,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { chid, mtid, manager } = parse.data;
+    const { chid, utid, manager } = parse.data;
 
     let dbResult = await updateCheckinHistory(
       chid,
@@ -87,7 +87,7 @@ module.exports = onCall(async ({ auth, data }) => {
       return result;
     }
 
-    const dbMemberTicket = await readMemberTicket(mtid);
+    const dbMemberTicket = await readMemberTicket(utid);
 
     if (!dbMemberTicket) {
       logger.warn(
@@ -107,7 +107,7 @@ module.exports = onCall(async ({ auth, data }) => {
       );
     } else {
       dbResult = await updateMemberTicketRemainCount(
-        mtid,
+        utid,
         1,
       );
 

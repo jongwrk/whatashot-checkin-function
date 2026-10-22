@@ -37,7 +37,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    mtid: z.string().min(1).max(50),
+    utid: z.string().min(1).max(50),
     tid: z.string().min(1).max(50),
     mid: z.string().min(1).max(50),
     startDt: z.iso.datetime(),
@@ -64,7 +64,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { mtid, tid, mid, startDt, endDt } = parse.data;
+    const { utid, tid, mid, startDt, endDt } = parse.data;
 
     const dbTicket = await readTicket(tid);
 
@@ -100,7 +100,7 @@ module.exports = onCall(async ({ auth, data }) => {
     }
 
     const dbResult = await updateMemberTicket(
-      mtid,
+      utid,
       ticket,
       mid,
       startDt,

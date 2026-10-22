@@ -47,7 +47,7 @@ async function readMember(id) {
     return null;
   }
 
-  const data = doc.data();
+  const data = { id: doc.id, ...doc.data() };
 
   if (data.is_visible === false) {
     return null;
@@ -168,6 +168,12 @@ async function searchMemberListByName(
 
   q = q.orderBy("cdt", "desc");
 
+  const countshot = await q.count().get();
+  const count = countshot.data().count;
+  if (count === 0) {
+    return { count };
+  }
+
   if (lastId) {
     const lastDoc = await DB.collection(COLLECTION)
       .doc(lastId)
@@ -187,7 +193,7 @@ async function searchMemberListByName(
   const snapshot = await q.get();
 
   if (snapshot.empty) {
-    return [];
+    return { count, dataList: [] };
   }
 
   const dataList = snapshot.docs.map((doc) => ({
@@ -195,7 +201,21 @@ async function searchMemberListByName(
     ...doc.data(),
   }));
 
-  return camelcaseKeys(dataList, { deep: true });
+  return {
+    count,
+    dataList: camelcaseKeys(dataList, { deep: true }),
+  };
+}
+
+async function readMemberCount() {
+  const snapshot = await DB.collection(COLLECTION)
+    .where("is_visible", "==", true)
+    .count()
+    .get();
+
+  const count = snapshot.data().count;
+
+  return count;
 }
 
 module.exports = {
@@ -206,6 +226,7 @@ module.exports = {
   deleteMember,
   searchMemberListByName,
   readMemberExistByPhone,
+  readMemberCount,
 };
 
 function _sliceArray(array, size = 30) {

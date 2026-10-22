@@ -35,7 +35,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    mtid: z.string().min(1).max(50),
+    utid: z.string().min(1).max(50),
   });
   const parse = schema.safeParse(data);
 
@@ -58,9 +58,9 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { mtid } = parse.data;
+    const { utid } = parse.data;
 
-    const dbResult = await deleteMemberTicket(mtid);
+    const dbResult = await deleteMemberTicket(utid);
 
     if (!dbResult) {
       result.code = CODE.NOT_FOUND;

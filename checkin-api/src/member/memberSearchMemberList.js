@@ -6,7 +6,10 @@ const { logger } = require("../init");
 const {
   searchMemberTicketByUidList,
 } = require("../db/member_ticket");
-const { searchMemberListByName } = require("../db/member");
+const {
+  searchMemberListByName,
+  readMemberCount,
+} = require("../db/member");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 
@@ -46,8 +49,8 @@ module.exports = onCall(async ({ auth, data }) => {
       "EXIT",
     ]),
     mid: z.string().min(1).max(50),
-    format: z.string().min(1).max(50),
-    lesson: z.string().min(1).max(50),
+    format: z.enum(["ALL", "REGULAR", "COUPON"]),
+    lesson: z.enum(["ALL", "GROUP", "PRIVATE"]),
     lastId: z.string().min(1).max(50).nullable(),
     direction: z.enum(["NEXT", "PREV"]),
   });
@@ -81,7 +84,14 @@ module.exports = onCall(async ({ auth, data }) => {
       lesson,
     } = parse.data;
 
-    const dbMemberList = await searchMemberListByName(
+    const dbMemberCount = await readMemberCount();
+    result.count = dbMemberCount;
+
+    if (dbMemberCount === 0) {
+      return result;
+    }
+
+    const dbSearchResult = await searchMemberListByName(
       name,
       state,
       mid,
@@ -89,10 +99,16 @@ module.exports = onCall(async ({ auth, data }) => {
       direction,
     );
 
-    if (dbMemberList.length === 0) {
+    result.searchCount = dbSearchResult.count;
+
+    if (dbSearchResult.count === 0) {
+      return result;
+    }
+
+    if (dbSearchResult.dataList.length === 0) {
       result.memberList = [];
     } else {
-      const uidList = dbMemberList.map(
+      const uidList = dbSearchResult.dataList.map(
         (member) => member.id,
       );
 
@@ -103,17 +119,19 @@ module.exports = onCall(async ({ auth, data }) => {
           lesson,
         );
 
-      result.memberList = dbMemberList.map((member) => {
-        const memberTicket = dbMemberTicketList.find(
-          (dbMemberTicket) =>
-            member.id === dbMemberTicket.uid,
-        );
+      result.memberList = dbSearchResult.dataList.map(
+        (member) => {
+          const memberTicket = dbMemberTicketList.find(
+            (dbMemberTicket) =>
+              member.id === dbMemberTicket.uid,
+          );
 
-        return {
-          ...member,
-          ticket: memberTicket ?? null,
-        };
-      });
+          return {
+            ...member,
+            ticket: memberTicket ?? null,
+          };
+        },
+      );
     }
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {

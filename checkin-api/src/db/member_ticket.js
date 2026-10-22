@@ -126,10 +126,10 @@ async function updateMemberTicket(
   }
 }
 
-async function updateMemberTicketRemainCount(mtid, count) {
+async function updateMemberTicketRemainCount(utid, count) {
   try {
     await DB.collection(COLLECTION)
-      .doc(mtid)
+      .doc(utid)
       .update({
         remain_count: FieldValue.increment(count),
         udt: Timestamp.now(),

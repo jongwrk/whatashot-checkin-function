@@ -69,7 +69,7 @@ module.exports = onCall(async ({ data }) => {
       return result;
     }
 
-    await createMember(name, phone, null, gender, "", []);
+    await createMember(name, phone, "", gender, "", []);
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

@@ -39,7 +39,7 @@ module.exports = onCall(async ({ auth, data }) => {
   const schema = z.object({
     uid: z.string().min(1).max(50),
     cid: z.string().min(1).max(50),
-    mtid: z.string().min(1).max(50),
+    utid: z.string().min(1).max(50),
     manager: z.string().min(1).max(50),
     action: z.enum(["CHECKIN", "CANCEL"]),
     weight: z.number(),
@@ -65,7 +65,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { uid, cid, mtid, manager, action, weight } =
+    const { uid, cid, utid, manager, action, weight } =
       parse.data;
 
     const state = weight === 1 ? "CHECKIN" : "RESERVE";
@@ -88,9 +88,9 @@ module.exports = onCall(async ({ auth, data }) => {
     }
 
     await createCheckinHistory(
-      uid,
       cid,
-      mtid,
+      uid,
+      utid,
       reqId,
       manager,
       action,

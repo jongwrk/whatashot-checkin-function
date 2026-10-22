@@ -41,7 +41,7 @@ module.exports = onCall(async ({ auth, data }) => {
 
   const schema = z.object({
     uid: z.string().min(1).max(50),
-    mtid: z.string().min(1).max(50),
+    utid: z.string().min(1).max(50),
     manager: z.string().min(1).max(50),
     checkinDate: z.iso.datetime(),
   });
@@ -66,20 +66,20 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { uid, mtid, manager, checkinDate } = parse.data;
+    const { uid, utid, manager, checkinDate } = parse.data;
 
     const [_, dbMemberTicket] = await Promise.all([
       createCheckinHistory(
-        uid,
         "MANUAL",
-        mtid,
+        uid,
+        utid,
         reqId,
         manager,
         "CHECKIN",
         1,
         Timestamp.fromDate(new Date(checkinDate)),
       ),
-      readMemberTicket(mtid),
+      readMemberTicket(utid),
     ]);
 
     if (!dbMemberTicket) {
@@ -103,7 +103,7 @@ module.exports = onCall(async ({ auth, data }) => {
       );
     } else {
       const dbResult = await updateMemberTicketRemainCount(
-        mtid,
+        utid,
         -1,
       );
 
