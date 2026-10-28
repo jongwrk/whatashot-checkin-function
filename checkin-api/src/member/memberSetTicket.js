@@ -1,5 +1,6 @@
 const { onCall } = require("firebase-functions/v2/https");
 const { z } = require("zod");
+const { Timestamp } = require("firebase-admin/firestore");
 //
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
@@ -40,6 +41,7 @@ module.exports = onCall(async ({ auth, data }) => {
     utid: z.string().min(1).max(50),
     tid: z.string().min(1).max(50),
     mid: z.string().min(1).max(50),
+    manager: z.string().min(1).max(50),
     startDt: z.iso.datetime(),
     endDt: z.iso.datetime(),
   });
@@ -64,7 +66,8 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { utid, tid, mid, startDt, endDt } = parse.data;
+    const { utid, tid, mid, manager, startDt, endDt } =
+      parse.data;
 
     const dbTicket = await readTicket(tid);
 
@@ -83,28 +86,23 @@ module.exports = onCall(async ({ auth, data }) => {
       return result;
     }
 
+    const ticket = { ...dbTicket };
+
     const dbTicketPrice = await readTicketPrice(tid);
-
-    let ticket = {};
-    if (dbTicketPrice.price_list.length) {
-      const ticketPrice = dbTicketPrice.price_list.find(
-        (price) => {
-          price.mid === mid;
-        },
-      );
-
-      ticket = {
-        ...dbTicket,
-        price: ticketPrice?.price ?? dbTicket.price,
-      };
-    }
+    dbTicketPrice.price_list.forEach((dbtp) => {
+      if (dbtp.mid === mid) {
+        ticket.price = dbtp.price;
+        return;
+      }
+    });
 
     const dbResult = await updateMemberTicket(
       utid,
       ticket,
       mid,
-      startDt,
-      endDt,
+      manager,
+      Timestamp.fromDate(new Date(startDt)),
+      Timestamp.fromDate(new Date(endDt)),
     );
 
     if (!dbResult) {

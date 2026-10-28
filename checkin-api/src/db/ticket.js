@@ -9,7 +9,7 @@ async function readTicket(id) {
     return null;
   }
 
-  const data = { id: id, ...doc.data() };
+  const data = { id, ...doc.data() };
 
   if (data.is_visible === false) {
     return null;

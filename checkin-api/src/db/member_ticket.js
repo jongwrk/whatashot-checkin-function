@@ -13,6 +13,7 @@ async function createMemberTicket(
   uid,
   ticket,
   mid,
+  manager,
   start_dt,
   end_dt,
 ) {
@@ -21,6 +22,7 @@ async function createMemberTicket(
   await DB.collection(COLLECTION).add({
     uid,
     mid,
+    manager,
     tid: ticket.id,
     format: ticket.format,
     lesson: ticket.lesson,
@@ -80,6 +82,7 @@ async function readMemberTicketListByUid(uid) {
   const snapshot = await DB.collection(COLLECTION)
     .where("uid", "==", uid)
     .where("is_visible", "==", true)
+    .orderBy("cdt", "asc")
     .get();
 
   if (snapshot.empty) {
@@ -98,12 +101,14 @@ async function updateMemberTicket(
   id,
   ticket,
   mid,
+  manager,
   start_dt,
   end_dt,
 ) {
   try {
     await DB.collection(COLLECTION).doc(id).update({
       mid,
+      manager,
       tid: ticket.id,
       format: ticket.format,
       lesson: ticket.lesson,
