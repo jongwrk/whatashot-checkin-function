@@ -1,5 +1,6 @@
 const { onCall } = require("firebase-functions/v2/https");
 const { z } = require("zod");
+const { Timestamp } = require("firebase-admin/firestore");
 //
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
@@ -7,7 +8,9 @@ const { updateCheckin } = require("../db/checkin");
 const {
   createCheckinHistory,
 } = require("../db/checkin_history");
-const { Timestamp } = require("firebase-admin/firestore");
+const {
+  updateMemberTicketRemainCount,
+} = require("../db/member_ticket");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 
@@ -37,9 +40,10 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    uid: z.string().min(1).max(50),
     cid: z.string().min(1).max(50),
+    uid: z.string().min(1).max(50),
     utid: z.string().min(1).max(50),
+    mid: z.string().min(1).max(50),
     manager: z.string().min(1).max(50),
     action: z.enum(["CHECKIN", "CANCEL"]),
     weight: z.number(),
@@ -65,7 +69,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { uid, cid, utid, manager, action, weight } =
+    const { cid, uid, utid, mid, manager, action, weight } =
       parse.data;
 
     const state = weight === 1 ? "CHECKIN" : "RESERVE";
@@ -87,16 +91,32 @@ module.exports = onCall(async ({ auth, data }) => {
       return result;
     }
 
-    await createCheckinHistory(
-      cid,
-      uid,
-      utid,
-      reqId,
-      manager,
-      action,
-      weight,
-      Timestamp.now(),
-    );
+    const [_, ticketResult] = await Promise.all([
+      createCheckinHistory(
+        cid,
+        uid,
+        utid,
+        mid,
+        manager,
+        action,
+        weight,
+        Timestamp.now(),
+      ),
+      updateMemberTicketRemainCount(utid, -weight),
+    ]);
+
+    if (!ticketResult) {
+      result.code = CODE.NOT_FOUND;
+      result.message = MESSAGE[CODE.NOT_FOUND];
+
+      logger.warn(
+        `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+        {
+          reqId,
+          param: data,
+        },
+      );
+    }
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

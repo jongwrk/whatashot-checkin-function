@@ -66,7 +66,7 @@ module.exports = onSchedule(
         return {
           uid,
           validTicket: {
-            mtid: activeTicketDoc.id,
+            utid: activeTicketDoc.id,
             is_last: isLast,
           },
         };
@@ -92,7 +92,10 @@ module.exports = onSchedule(
 
         batch.create(ref, {
           uid,
-          mtid: validTicket.mtid,
+          utid: validTicket.utid,
+          mid: validTicket.mid,
+          manager: validTicket.manager,
+          is_manual: false,
           is_last: validTicket.is_last,
           state: "RESERVE",
           checkin_dt: null,

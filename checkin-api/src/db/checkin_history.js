@@ -1,9 +1,9 @@
 const { Timestamp } = require("firebase-admin/firestore");
-//
-const { DB } = require("../init");
 const {
   default: camelcaseKeys,
 } = require("camelcase-keys");
+//
+const { DB } = require("../init");
 
 const COLLECTION = "checkin_history";
 
@@ -13,8 +13,8 @@ async function readCheckinHistoryListByUid(uid, day = 30) {
   const snapshot = await DB.collection(COLLECTION)
     .where("uid", "==", uid)
     .where("is_visible", "==", true)
-    .where("cdt", ">=", range)
-    .orderBy("cdt", "desc")
+    .where("checkin_dt", ">=", range)
+    .orderBy("checkin_dt", "desc")
     .get();
 
   if (snapshot.empty) {

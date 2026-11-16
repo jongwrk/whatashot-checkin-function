@@ -19,6 +19,7 @@ const homeGetData = require("./src/home/homeGetData");
 const homeAddCheckin = require("./src/home/homeAddCheckin");
 const homeSetCheckin = require("./src/home/homeSetCheckin");
 const homeSearchMemberList = require("./src/home/homeSearchMemberList");
+const homeSearchCheckinableMemberList = require("./src/home/homeSearchCheckinableMemberList");
 //
 const memberAddMember = require("./src/member/memberAddMember");
 const memberGetInfo = require("./src/member/memberGetInfo");
@@ -40,6 +41,8 @@ exports.homeGetData = homeGetData;
 exports.homeAddCheckin = homeAddCheckin;
 exports.homeSetCheckin = homeSetCheckin;
 exports.homeSearchMemberList = homeSearchMemberList;
+exports.homeSearchCheckinableMemberList =
+  homeSearchCheckinableMemberList;
 //
 exports.memberAddMember = memberAddMember;
 exports.memberGetInfo = memberGetInfo;

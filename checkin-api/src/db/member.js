@@ -19,8 +19,11 @@ async function createMember(
 ) {
   const now = Timestamp.now();
 
+  const keyword = _genSearchKeyword(name);
+
   await DB.collection(COLLECTION).add({
     name,
+    keyword,
     phone,
     mid,
     gender,
@@ -141,50 +144,60 @@ async function deleteMember(id) {
   }
 }
 
-async function searchMemberListByName(
+async function searchMemberList(
   name,
   state,
   mid,
   lastId,
   direction,
 ) {
-  let q = DB.collection(COLLECTION).where(
+  let baseQuery = DB.collection(COLLECTION).where(
     "is_visible",
     "==",
     true,
   );
 
-  if (name) {
-    q = q.where("name", "==", name);
+  if (name && name.trim() !== "") {
+    baseQuery = baseQuery.where(
+      "keyword",
+      "array-contains",
+      name.trim(),
+    );
   }
 
-  if (state !== "ALL") {
-    q = q.where("state", "==", state);
+  if (state && state !== "ALL") {
+    baseQuery = baseQuery.where("state", "==", state);
   }
 
-  if (mid !== "ALL") {
-    q = q.where("mid", "==", mid);
+  if (mid && mid !== "ALL") {
+    baseQuery = baseQuery.where("mid", "==", mid);
   }
 
-  q = q.orderBy("cdt", "desc");
-
-  const countshot = await q.count().get();
+  const countshot = await baseQuery.count().get();
   const count = countshot.data().count;
   if (count === 0) {
-    return { count };
+    return { count, dataList: [] };
   }
 
-  if (lastId) {
-    const lastDoc = await DB.collection(COLLECTION)
-      .doc(lastId)
-      .get();
+  let q = baseQuery.orderBy("cdt", "desc");
 
-    if (lastDoc.exists) {
-      if (direction === "NEXT") {
-        q = q.startAfter(lastDoc).limit(20);
+  if (lastId) {
+    try {
+      const lastDoc = await DB.collection(COLLECTION)
+        .doc(lastId)
+        .get();
+
+      if (lastDoc.exists) {
+        if (direction === "NEXT") {
+          q = q.startAfter(lastDoc).limit(20);
+        } else {
+          q = q.endBefore(lastDoc).limitToLast(20);
+        }
       } else {
-        q = q.endBefore(lastDoc).limitToLast(20);
+        q = q.limit(20);
       }
+    } catch {
+      q = q.limit(20);
     }
   } else {
     q = q.limit(20);
@@ -207,6 +220,43 @@ async function searchMemberListByName(
   };
 }
 
+async function searchMemberListByName(name) {
+  const snapshot = await DB.collection(COLLECTION)
+    .where("is_visible", "==", true)
+    .where("keyword", "array-contains", name)
+    .get();
+
+  if (snapshot.empty) {
+    return [];
+  }
+
+  const dataList = snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  }));
+
+  return camelcaseKeys(dataList, { deep: true });
+}
+
+async function searchEnableMemberListByName(name) {
+  const snapshot = await DB.collection(COLLECTION)
+    .where("is_visible", "==", true)
+    .where("state", "in", ["NEW", "RENEW"])
+    .where("keyword", "array-contains", name)
+    .get();
+
+  if (snapshot.empty) {
+    return [];
+  }
+
+  const dataList = snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  }));
+
+  return camelcaseKeys(dataList, { deep: true });
+}
+
 async function readMemberCount() {
   const snapshot = await DB.collection(COLLECTION)
     .where("is_visible", "==", true)
@@ -218,13 +268,33 @@ async function readMemberCount() {
   return count;
 }
 
+async function updateMemberState(id, state) {
+  try {
+    await DB.collection(COLLECTION).doc(id).update({
+      state,
+      udt: Timestamp.now(),
+    });
+
+    return true;
+  } catch (e) {
+    if (e.code === 5 || e.code === "not-found") {
+      return null;
+    }
+
+    throw e;
+  }
+}
+
 module.exports = {
   readMember,
   readMemberList,
   createMember,
   updateMember,
+  updateMemberState,
   deleteMember,
+  searchMemberList,
   searchMemberListByName,
+  searchEnableMemberListByName,
   readMemberExistByPhone,
   readMemberCount,
 };
@@ -236,6 +306,17 @@ function _sliceArray(array, size = 30) {
     const slice = array.slice(i, i + size);
 
     list.push(slice);
+  }
+
+  return list;
+}
+
+function _genSearchKeyword(name) {
+  const list = [];
+  for (let i = 0; i < name.length; i++) {
+    for (let j = i + 1; j <= name.length; j++) {
+      list.push(name.substring(i, j));
+    }
   }
 
   return list;

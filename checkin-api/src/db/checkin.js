@@ -13,7 +13,7 @@ async function readTodayCheckinList() {
     .where("is_visible", "==", true)
     .where("checkin_dt", ">=", start)
     .where("checkin_dt", "<", end)
-    .orderBy("cdt", "desc")
+    .orderBy("checkin_dt", "desc")
     .get();
 
   if (snapshot.empty) {
@@ -32,16 +32,19 @@ async function createCheckinList(memberTicketList) {
   const batch = DB.batch();
   const now = Timestamp.now();
 
-  memberTicketList.map((memberTicket) => {
+  memberTicketList.forEach((memberTicket) => {
     const doc = DB.collection(COLLECTION).doc();
 
     batch.set(doc, {
       uid: memberTicket.uid,
       utid: memberTicket.id,
-      state: "RESERVE",
+      mid: memberTicket.mid,
+      manager: memberTicket.manager,
+      is_manual: true,
       is_last: memberTicket.remain_count === 1,
-      is_visible: true,
+      state: "RESERVE",
       checkin_dt: now,
+      is_visible: true,
       cdt: now,
       udt: now,
     });
@@ -50,12 +53,14 @@ async function createCheckinList(memberTicketList) {
   await batch.commit();
 }
 
-async function updateCheckin(cid, state) {
+async function updateCheckin(id, state) {
   try {
-    await DB.collection(COLLECTION).doc(cid).update({
+    await DB.collection(COLLECTION).doc(id).update({
       state,
       udt: Timestamp.now(),
     });
+
+    return true;
   } catch (e) {
     if (e.code === 5 || e.code === "not-found") {
       return null;

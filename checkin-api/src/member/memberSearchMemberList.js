@@ -7,7 +7,7 @@ const {
   searchMemberTicketByUidList,
 } = require("../db/member_ticket");
 const {
-  searchMemberListByName,
+  searchMemberList,
   readMemberCount,
 } = require("../db/member");
 
@@ -91,7 +91,7 @@ module.exports = onCall(async ({ auth, data }) => {
       return result;
     }
 
-    const dbSearchResult = await searchMemberListByName(
+    const dbSearchResult = await searchMemberList(
       name,
       state,
       mid,

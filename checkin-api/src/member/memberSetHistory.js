@@ -39,8 +39,9 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    chid: z.string().min(1).max(50),
+    cid: z.string().min(1).max(50),
     utid: z.string().min(1).max(50),
+    mid: z.string().min(1).max(50),
     manager: z.string().min(1).max(50),
   });
   const parse = schema.safeParse(data);
@@ -64,11 +65,11 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { chid, utid, manager } = parse.data;
+    const { cid, utid, mid, manager } = parse.data;
 
     let dbResult = await updateCheckinHistory(
-      chid,
-      reqId,
+      cid,
+      mid,
       manager,
       "CANCEL",
       -1,

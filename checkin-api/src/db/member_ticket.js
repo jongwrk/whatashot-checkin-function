@@ -47,7 +47,7 @@ async function readMemberTicket(id) {
     return null;
   }
 
-  const data = doc.data();
+  const data = { id: doc.id, ...doc.data() };
 
   if (data.is_visible === false) {
     return null;
@@ -60,13 +60,20 @@ async function readMemberTicketByUid(uid) {
   const snapshot = await DB.collection(COLLECTION)
     .where("uid", "==", uid)
     .where("state", "==", "USE")
-    .where("remain_count", ">", 0)
     .where("is_visible", "==", true)
     .orderBy("cdt", "asc")
     .limit(1)
     .get();
 
   if (snapshot.empty) {
+    return null;
+  }
+
+  const filtered = snapshot.docs.find(
+    (doc) => doc.data().remain_count > 0,
+  );
+
+  if (!filtered) {
     return null;
   }
 
@@ -190,7 +197,8 @@ async function searchMemberTicketByUidList(
 ) {
   let q = DB.collection(COLLECTION)
     .where("uid", "in", uidList)
-    .where("is_visible", "==", true);
+    .where("is_visible", "==", true)
+    .where("state", "==", "USE");
 
   if (format !== "ALL") {
     q = q.where("format", "==", format);

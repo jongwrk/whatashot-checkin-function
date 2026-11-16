@@ -4,8 +4,8 @@ const { z } = require("zod");
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
 const {
-  readCheckinHistoryListByUid,
-} = require("../db/checkin_history");
+  searchEnableMemberListByName,
+} = require("../db/member");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 
@@ -35,8 +35,7 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    uid: z.string().min(1).max(50),
-    range: z.number(),
+    name: z.string().min(1).max(50),
   });
   const parse = schema.safeParse(data);
 
@@ -59,12 +58,27 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { uid, range } = parse.data;
+    const { name } = parse.data;
 
-    const dbCheckinHistoryList =
-      await readCheckinHistoryListByUid(uid, range);
+    const dbEnableMemberList =
+      await searchEnableMemberListByName(name);
 
-    result.checkinHistoryList = dbCheckinHistoryList;
+    if (!dbEnableMemberList) {
+      result.code = CODE.NOT_FOUND;
+      result.message = MESSAGE[CODE.NOT_FOUND];
+
+      logger.warn(
+        `[${FUNCTION_NAME}] ${result.code} - ${result.message}`,
+        {
+          reqId,
+          param: data,
+        },
+      );
+
+      return result;
+    }
+
+    result.enableMemberList = dbEnableMemberList;
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

@@ -3,7 +3,8 @@ const { onCall } = require("firebase-functions/v2/https");
 const { CODE, MESSAGE } = require("../common/rule");
 const { logger } = require("../init");
 const { readTodayCheckinList } = require("../db/checkin");
-const { readMemberList } = require("../db/member");
+const { readMember } = require("../db/member");
+const { readMemberTicket } = require("../db/member_ticket");
 
 const FUNCTION_NAME = process.env.K_SERVICE;
 module.exports = onCall(async ({ auth, data }) => {
@@ -34,35 +35,50 @@ module.exports = onCall(async ({ auth, data }) => {
   try {
     const dbCheckinList = await readTodayCheckinList();
 
-    const uidList = dbCheckinList.map(
-      (checkin) => checkin.uid,
-    );
+    const todayCheckinList = [];
+    const todayLastMemberList = [];
 
-    const dbMemberList = await readMemberList(uidList);
+    for (const checkin of dbCheckinList) {
+      if (checkin.is_last) {
+        todayLastMemberList.push({
+          id: checkin.uid,
+          name: checkin.name,
+        });
+      }
 
-    const checkinList = dbCheckinList
-      .map((checkin) => {
-        const member = dbMemberList.find(
-          (dbMember) => dbMember.id === checkin.uid,
-        );
+      const [dbMember, dbMemberTicket] = await Promise.all([
+        readMember(checkin.uid),
+        readMemberTicket(checkin.utid),
+      ]);
 
-        if (!member) {
-          return null;
-        }
+      if (!dbMember || !dbMemberTicket) {
+        continue;
+      }
 
-        return {
-          ...member,
-          ...checkin,
-        };
-      })
-      .filter(Boolean);
+      const todayCheckin = {
+        id: checkin.id,
+        state: checkin.state,
+        uid: dbMember.id,
+        name: dbMember.name,
+        gender: dbMember.gender,
+        phone: dbMember.phone,
+        mid: dbMember.mid,
+        utid: dbMemberTicket.id,
+        lesson: dbMemberTicket.lesson,
+        format: dbMemberTicket.format,
+        weeklyCount: dbMemberTicket.weekly_count,
+        monthlyCount: dbMemberTicket.monthly_count,
+        totalCount: dbMemberTicket.total_count,
+        startDt: dbMemberTicket.start_dt,
+        endDt: dbMemberTicket.end_dt,
+        remainCount: dbMemberTicket.remain_count,
+      };
 
-    const lastMemberList = dbMemberList.filter(
-      (member) => member.is_last,
-    );
+      todayCheckinList.push(todayCheckin);
+    }
 
-    result.todayCheckinList = checkinList;
-    result.todayLastMemberList = lastMemberList;
+    result.todayCheckinList = todayCheckinList;
+    result.todayLastMemberList = todayLastMemberList;
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

@@ -14,9 +14,15 @@ setGlobalOptions({
 const onScheduleMemberExit = require("./src/scheduler/onScheduleMemberExit");
 const onScheduleMemberTicketExpire = require("./src/scheduler/onScheduleMemberTicketExpire");
 const onScheduleTodayCheckinList = require("./src/scheduler/onScheduleTodayCheckinList");
+//
+const onCreateMemberTicket = require("./src/trigger/onCreateMemberTicket");
+const onUpdateMemberTicket = require("./src/trigger/onUpdateMemberTicket");
 
 exports.onScheduleMemberExit = onScheduleMemberExit;
 exports.onScheduleMemberTicketExpire =
   onScheduleMemberTicketExpire;
 exports.onScheduleTodayCheckinList =
   onScheduleTodayCheckinList;
+
+exports.onCreateMemberTicket = onCreateMemberTicket;
+exports.onUpdateMemberTicket = onUpdateMemberTicket;

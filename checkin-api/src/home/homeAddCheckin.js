@@ -36,11 +36,13 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   const schema = z.object({
-    memberList: z.array(
-      z.object({
-        id: z.string().min(1).max(50),
-      }),
-    ),
+    memberList: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(50),
+        }),
+      )
+      .max(10),
   });
   const parse = schema.safeParse(data);
 

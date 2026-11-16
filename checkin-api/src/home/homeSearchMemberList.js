@@ -75,7 +75,7 @@ module.exports = onCall(async ({ auth, data }) => {
       return result;
     }
 
-    result.memberList = [...dbMemberList];
+    result.memberList = dbMemberList;
 
     logger.info(`[${FUNCTION_NAME}] request completed`, {
       reqId,

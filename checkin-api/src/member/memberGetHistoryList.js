@@ -36,6 +36,7 @@ module.exports = onCall(async ({ auth, data }) => {
 
   const schema = z.object({
     uid: z.string().min(1).max(50),
+    day: z.number().min(7).max(180),
   });
 
   const parse = schema.safeParse(data);
@@ -59,10 +60,10 @@ module.exports = onCall(async ({ auth, data }) => {
   }
 
   try {
-    const { uid } = parse.data;
+    const { uid, day } = parse.data;
 
     const dbMemberCheckinHistoryList =
-      await readCheckinHistoryListByUid(uid);
+      await readCheckinHistoryListByUid(uid, day);
 
     result.historyList = dbMemberCheckinHistoryList;
 
